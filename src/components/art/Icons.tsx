@@ -34,7 +34,7 @@ export function ToghuIcon(p: IconProps) {
       <path d="M17 6 Q24 14 31 6" />
       <path d="M24 12 V40" strokeOpacity="0.4" />
       <path d="M24 17 l3 3 -3 3 -3 -3z M24 27 l3 3 -3 3 -3 -3z" fill="var(--color-gold)" stroke="none" />
-      <path d="M12 38 H36" stroke="var(--color-burnt)" />
+      <path d="M12 38 H36" stroke="var(--color-burgundy)" />
     </Svg>
   );
 }
@@ -47,7 +47,7 @@ export function GeleIcon(p: IconProps) {
       <path d="M40 26 C44 14 34 6 26 10 C22 12 22 16 24 20 Z" />
       <path d="M18 12 C20 4 28 4 30 12" />
       <path d="M10 28 C18 22 30 22 38 28 L36 33 C28 28 20 28 12 33 Z" fill="var(--color-gold)" fillOpacity="0.35" />
-      <path d="M24 40 l3 3 -3 3 -3 -3z" transform="translate(0 -9)" fill="var(--color-burnt)" stroke="none" />
+      <path d="M24 40 l3 3 -3 3 -3 -3z" transform="translate(0 -9)" fill="var(--color-burgundy)" stroke="none" />
     </Svg>
   );
 }
@@ -58,7 +58,7 @@ export function WrapperIcon(p: IconProps) {
     <Svg {...p}>
       <path d="M17 5 Q24 11 31 5 L33 20 L41 43 H7 L15 20 Z" />
       <path d="M15 20 Q24 25 33 20" />
-      <path d="M11 36 H37" stroke="var(--color-burnt)" strokeDasharray="1 3.5" strokeWidth="2.4" />
+      <path d="M11 36 H37" stroke="var(--color-burgundy)" strokeDasharray="1 3.5" strokeWidth="2.4" />
       <path d="M24 26 V36" strokeOpacity="0.4" />
     </Svg>
   );
@@ -72,7 +72,7 @@ export function BeadsIcon(p: IconProps) {
   return (
     <Svg {...p}>
       {dots.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="2.6" fill="var(--color-burnt)" stroke="none" />
+        <circle key={i} cx={x} cy={y} r="2.6" fill="var(--color-burgundy)" stroke="none" />
       ))}
       <path d="M24 34 l4 5 -4 5 -4 -5z" fill="var(--color-gold)" stroke="none" />
     </Svg>
@@ -85,7 +85,7 @@ export function CapIcon(p: IconProps) {
     <Svg {...p}>
       <path d="M9 32 C8 16 36 16 35 32 C28 28 16 28 9 32 Z" />
       <path d="M10 33 C18 30 28 30 34 33 L34 37 C28 34 16 34 10 37 Z" fill="var(--color-gold)" fillOpacity="0.4" />
-      <path d="M32 20 C38 16 42 10 41 4 C36 8 33 13 31 19" fill="var(--color-burnt)" fillOpacity="0.35" />
+      <path d="M32 20 C38 16 42 10 41 4 C36 8 33 13 31 19" fill="var(--color-burgundy)" fillOpacity="0.35" />
     </Svg>
   );
 }
@@ -130,7 +130,7 @@ export function FeastIcon(p: IconProps) {
     <Svg {...p}>
       <path d="M15 6 H33 L31 20 C30 26 18 26 17 20 Z" />
       <path d="M24 25 V38 M16 40 H32" />
-      <path d="M17 12 H31" stroke="var(--color-burnt)" />
+      <path d="M17 12 H31" stroke="var(--color-burgundy)" />
       <path d="M38 8 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5z" fill="var(--color-gold)" stroke="none" />
     </Svg>
   );

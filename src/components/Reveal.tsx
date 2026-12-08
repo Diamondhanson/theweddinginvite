@@ -42,16 +42,16 @@ export function SectionHeading({
   const dark = tone === "dark";
   return (
     <Reveal className="text-center">
-      <p className="text-[0.7rem] font-medium uppercase tracking-[0.35em] text-burnt">{eyebrow}</p>
+      <p className="text-[0.7rem] font-medium uppercase tracking-[0.35em] text-burgundy">{eyebrow}</p>
       <h2
         className={`mt-3 font-display text-[2.4rem] font-semibold leading-[1.05] ${
-          dark ? "text-ivory" : "text-espresso"
+          dark ? "text-pearl" : "text-navy"
         }`}
       >
         {title}
       </h2>
       {subtitle && (
-        <p className={`mx-auto mt-4 max-w-[32ch] text-[0.95rem] leading-relaxed ${dark ? "text-ivory/75" : "text-espresso/70"}`}>
+        <p className={`mx-auto mt-4 max-w-[32ch] text-[0.95rem] leading-relaxed ${dark ? "text-pearl/75" : "text-navy/70"}`}>
           {subtitle}
         </p>
       )}

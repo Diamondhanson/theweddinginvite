@@ -22,8 +22,6 @@ export interface ScheduleEvent {
 
 export interface Swatch {
   name: string;
-  /** CSS variable from globals.css so swatches always match the theme */
-  cssVar: string;
   hex: string;
 }
 
@@ -117,14 +115,15 @@ export const weddingConfig = {
 
   // ── Dress code: colours only ─────────────────────────────
   dressCode: {
-    title: "Colours of the Day",
-    intro: "Kindly join us in any of these colours.",
+    title: "Dress Code",
+    intro: "Kindly join us dressed in any of these shades of blue.",
+    /** Colours of the day — darkest to brightest */
     swatches: [
-      { name: "Espresso", cssVar: "--color-espresso", hex: "#3C2821" },
-      { name: "Chestnut Brown", cssVar: "--color-chestnut", hex: "#67331E" },
-      { name: "Burnt Orange", cssVar: "--color-burnt", hex: "#B04D24" },
-      { name: "Caramel", cssVar: "--color-caramel", hex: "#A86A3B" },
-      { name: "Warm Taupe", cssVar: "--color-taupe", hex: "#8E6E5F" },
+      { name: "Midnight Blue", hex: "#121C45" },
+      { name: "Royal Blue", hex: "#1F3C9E" },
+      { name: "Denim Blue", hex: "#4F72B0" },
+      { name: "Cornflower Blue", hex: "#4A7FDB" },
+      { name: "Sky Blue", hex: "#A9C4EC" },
     ] satisfies Swatch[],
   },
 
@@ -145,9 +144,11 @@ export const weddingConfig = {
 
   // ── Contact / footer ─────────────────────────────────────
   contact: {
-    /** International format (Cameroon +237), digits only */
-    whatsappNumber: "237670151973",
-    whatsappDisplay: "670 151 973",
+    /** WhatsApp contacts. `number` is international format (Cameroon +237), digits only */
+    whatsapp: [
+      { number: "237670151973", display: "670 151 973" },
+      { number: "237673901585", display: "673 901 585" },
+    ],
     whatsappLabel:
       "For any form of support, clarification and questions, chat with us on WhatsApp.",
   },

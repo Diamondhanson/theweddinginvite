@@ -28,12 +28,12 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <CrestReveal />
-      <main className="mx-auto w-full max-w-[480px] overflow-hidden bg-ivory md:my-10 md:rounded-[2rem] md:border md:border-gold/40 md:shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)]">
+      <main className="mx-auto w-full max-w-[480px] overflow-hidden bg-pearl md:my-10 md:rounded-[2rem] md:border md:border-gold/40 md:shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)]">
         <Hero />
         <Schedule />
         <DressCode />
 
-        <section id="rsvp" className="scroll-mt-4 bg-ivory px-6 py-20">
+        <section id="rsvp" className="scroll-mt-4 bg-pearl px-6 py-20">
           <SectionHeading
             eyebrow="R.S.V.P."
             title={c.rsvp.title}

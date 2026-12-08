@@ -14,13 +14,13 @@ export function Hero() {
   });
 
   return (
-    <header className="bg-lattice-dark relative overflow-hidden bg-espresso text-ivory">
+    <header className="bg-lattice-dark relative overflow-hidden bg-navy text-pearl">
       <ToghuBand />
       <div className="px-6 pb-16 pt-10 text-center">
         <motion.p {...rise(0)} className="text-[0.68rem] font-medium uppercase tracking-[0.38em] text-gold">
           {c.invitationLine}
         </motion.p>
-        <motion.p {...rise(0.1)} className="mt-3 font-display text-[1.6rem] font-bold italic leading-tight text-ivory">
+        <motion.p {...rise(0.1)} className="mt-3 font-display text-[1.6rem] font-bold italic leading-tight text-pearl">
           {c.couple.groom.displayName}
           <span className="block text-gold">&amp;</span>
           {c.couple.bride.displayName}
@@ -45,16 +45,16 @@ export function Hero() {
 
         <motion.div {...rise(0.3)} className="mt-4">
           <BeadDivider tone="dark" />
-          <p className="mx-auto mt-4 max-w-[28ch] font-display text-[1.45rem] italic leading-snug text-ivory">
+          <p className="mx-auto mt-4 max-w-[28ch] font-display text-[1.45rem] italic leading-snug text-pearl">
             {c.tagline}
           </p>
         </motion.div>
 
         <motion.div {...rise(0.4)} className="mx-auto mt-9 max-w-[340px] rounded-2xl border border-gold/50 px-5 py-6">
           <p className="text-[0.8rem] font-semibold uppercase tracking-[0.32em] text-gold-light">{c.event.type}</p>
-          <p className="mt-3 font-display text-balance text-[1.9rem] font-bold leading-tight text-ivory">{c.event.dateDisplay}</p>
-          <p className="mt-3 text-lg font-medium tracking-[0.18em] text-ivory">{c.event.venueTeaser}</p>
-          <p className="mt-1.5 text-[0.95rem] leading-snug text-ivory/90">
+          <p className="mt-3 font-display text-balance text-[1.9rem] font-bold leading-tight text-pearl">{c.event.dateDisplay}</p>
+          <p className="mt-3 text-lg font-medium tracking-[0.18em] text-pearl">{c.event.venueTeaser}</p>
+          <p className="mt-1.5 text-[0.95rem] leading-snug text-pearl/90">
             {c.event.venue}, Hospital Roundabout
           </p>
         </motion.div>
@@ -69,7 +69,7 @@ export function Hero() {
               <path d="M12 5v14M6 13l6 6 6-6" />
             </svg>
           </a>
-          <p className="mt-4 text-xs tracking-[0.15em] text-ivory/55">
+          <p className="mt-4 text-xs tracking-[0.15em] text-pearl/55">
             Kindly reply before {c.rsvp.deadlineDisplay}
           </p>
         </motion.div>

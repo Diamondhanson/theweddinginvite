@@ -87,27 +87,27 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.5 }}
-            className="rounded-[1.75rem] border border-caramel/40 bg-ivory p-6 shadow-[0_24px_50px_-30px_rgba(60,40,33,0.6)]"
+            className="rounded-[1.75rem] border border-caramel/40 bg-pearl p-6 shadow-[0_24px_50px_-30px_rgba(16,27,66,0.6)]"
           >
             {/* greeting — Mode A */}
             {personal && guest ? (
               <div className="text-center">
-                <p className="font-display text-lg italic text-espresso/75">{c.rsvp.personalGreeting}</p>
+                <p className="font-display text-lg italic text-navy/75">{c.rsvp.personalGreeting}</p>
                 <p className="text-gold-foil-deep mt-1 font-script text-[2.6rem] leading-tight">{guest.name}</p>
                 <button
                   type="button"
                   onClick={switchToOpen}
-                  className="mt-1 text-sm text-espresso/60 underline decoration-caramel/60 underline-offset-4 hover:text-burnt"
+                  className="mt-1 text-sm text-navy/60 underline decoration-caramel/60 underline-offset-4 hover:text-burgundy"
                 >
                   Not you? Enter your name
                 </button>
               </div>
             ) : (
               <div className="text-center">
-                <p className="font-display text-lg italic text-espresso/75">
+                <p className="font-display text-lg italic text-navy/75">
                   We can&apos;t wait to celebrate with you.
                 </p>
-                <p className="mt-1 text-sm text-espresso/60">Enter your name below to confirm.</p>
+                <p className="mt-1 text-sm text-navy/60">Enter your name below to confirm.</p>
               </div>
             )}
 
@@ -117,7 +117,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
               <div>
                 <label
                   htmlFor={`${uid}-name`}
-                  className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-espresso/70"
+                  className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70"
                 >
                   Full name
                 </label>
@@ -131,21 +131,21 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
                   onChange={(e) => setFullName(e.target.value)}
                   aria-invalid={Boolean(nameError)}
                 />
-                {nameError && <p className="mt-1.5 text-sm text-burnt">{nameError}</p>}
+                {nameError && <p className="mt-1.5 text-sm text-burgundy">{nameError}</p>}
               </div>
 
               {/* guest count */}
               <div>
-                <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-espresso/70">
+                <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70">
                   Number of guests
                 </p>
                 {maxGuests > 1 ? (
                   <div className="flex items-center justify-between rounded-2xl border border-caramel/45 bg-white/55 px-4 py-2.5">
                     <div>
-                      <p className="font-display text-lg font-semibold text-espresso">
+                      <p className="font-display text-lg font-semibold text-navy">
                         {guestCount} {guestCount === 1 ? "guest" : "guests"}
                       </p>
-                      <p className="text-xs text-espresso/60">Including yourself · up to {maxGuests}</p>
+                      <p className="text-xs text-navy/60">Including yourself · up to {maxGuests}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <Stepper
@@ -165,7 +165,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
                     </div>
                   </div>
                 ) : (
-                  <p className="rounded-2xl border border-caramel/30 bg-white/40 px-4 py-3 text-sm text-espresso/70">
+                  <p className="rounded-2xl border border-caramel/30 bg-white/40 px-4 py-3 text-sm text-navy/70">
                     This invitation is reserved for one guest.
                   </p>
                 )}
@@ -175,7 +175,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
               <div>
                 <label
                   htmlFor={`${uid}-note`}
-                  className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-espresso/70"
+                  className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70"
                 >
                   A blessing for the couple (optional)
                 </label>
@@ -187,12 +187,12 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                 />
-                <p className="mt-1 text-right text-xs text-espresso/45">{note.length}/280</p>
+                <p className="mt-1 text-right text-xs text-navy/45">{note.length}/280</p>
               </div>
             </div>
 
             {submitError && (
-              <p role="alert" className="mt-4 rounded-xl bg-burnt/10 px-4 py-3 text-sm text-burnt">
+              <p role="alert" className="mt-4 rounded-xl bg-burgundy/10 px-4 py-3 text-sm text-burgundy">
                 {submitError}
               </p>
             )}
@@ -204,7 +204,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
             >
               {submitting ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-espresso/30 border-t-espresso" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-navy/30 border-t-navy" />
                   Sending…
                 </>
               ) : editing ? (
@@ -217,12 +217,12 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="mx-auto mt-4 block text-sm text-espresso/60 underline underline-offset-4"
+                className="mx-auto mt-4 block text-sm text-navy/60 underline underline-offset-4"
               >
                 Cancel
               </button>
             )}
-            <p className="mt-4 text-center text-xs text-espresso/50">
+            <p className="mt-4 text-center text-xs text-navy/50">
               Kindly reply before {c.rsvp.deadlineDisplay}
             </p>
           </motion.form>
@@ -249,7 +249,7 @@ function Stepper({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-caramel text-xl text-espresso transition-colors hover:bg-espresso hover:text-gold-light disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-espresso"
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-caramel text-xl text-navy transition-colors hover:bg-navy hover:text-gold-light disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-navy"
     >
       {children}
     </button>

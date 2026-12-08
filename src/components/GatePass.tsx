@@ -19,7 +19,7 @@ export function GatePass({ record, onEdit }: { record: RsvpRecord; onEdit: () =>
       role="status"
       aria-live="polite"
     >
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-espresso text-ivory shadow-[0_30px_60px_-24px_rgba(36,21,15,0.8)]">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-navy text-pearl shadow-[0_30px_60px_-24px_rgba(8,14,40,0.8)]">
         <ToghuBand />
 
         <div className="bg-lattice-dark relative px-6 pb-7 pt-8 text-center">
@@ -31,15 +31,15 @@ export function GatePass({ record, onEdit }: { record: RsvpRecord; onEdit: () =>
           <h3 className="mt-3 font-display text-[1.7rem] font-semibold leading-tight">
             You&apos;re on the list!
           </h3>
-          <p className="mx-auto mt-2 max-w-[28ch] text-sm leading-relaxed text-ivory/75">
+          <p className="mx-auto mt-2 max-w-[28ch] text-sm leading-relaxed text-pearl/75">
             {c.rsvp.acceptedMessage}
           </p>
         </div>
 
         {/* ticket tear line */}
         <div className="relative h-6">
-          <span className="absolute -left-3 top-0 h-6 w-6 rounded-full bg-ivory" />
-          <span className="absolute -right-3 top-0 h-6 w-6 rounded-full bg-ivory" />
+          <span className="absolute -left-3 top-0 h-6 w-6 rounded-full bg-pearl" />
+          <span className="absolute -right-3 top-0 h-6 w-6 rounded-full bg-pearl" />
           <div className="absolute inset-x-6 top-1/2 border-t border-dashed border-gold/50" />
         </div>
 
@@ -57,7 +57,7 @@ export function GatePass({ record, onEdit }: { record: RsvpRecord; onEdit: () =>
           </dl>
 
           {record.note && (
-            <blockquote className="mt-5 rounded-xl border border-gold/30 bg-white/5 px-4 py-3 text-left font-display text-[1.05rem] italic leading-snug text-ivory/85">
+            <blockquote className="mt-5 rounded-xl border border-gold/30 bg-white/5 px-4 py-3 text-left font-display text-[1.05rem] italic leading-snug text-pearl/85">
               “{record.note}”
             </blockquote>
           )}
@@ -76,7 +76,7 @@ export function GatePass({ record, onEdit }: { record: RsvpRecord; onEdit: () =>
               href={googleCalendarUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full border border-gold/60 px-6 py-3.5 text-[0.74rem] font-semibold uppercase tracking-[0.22em] text-gold transition-colors hover:bg-gold hover:text-espresso"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full border border-gold/60 px-6 py-3.5 text-[0.74rem] font-semibold uppercase tracking-[0.22em] text-gold transition-colors hover:bg-gold hover:text-navy"
             >
               <CalendarIcon /> Google Calendar
             </a>
@@ -88,7 +88,7 @@ export function GatePass({ record, onEdit }: { record: RsvpRecord; onEdit: () =>
       <button
         type="button"
         onClick={onEdit}
-        className="mx-auto mt-6 block text-sm text-espresso/70 underline decoration-caramel/60 underline-offset-4 hover:text-burnt"
+        className="mx-auto mt-6 block text-sm text-navy/70 underline decoration-caramel/60 underline-offset-4 hover:text-burgundy"
       >
         Need to change your response?
       </button>
@@ -123,7 +123,7 @@ function Item({ label, value, mono, span }: { label: string; value: string; mono
   return (
     <div className={span ? "col-span-2" : ""}>
       <dt className="text-[0.6rem] uppercase tracking-[0.28em] text-gold">{label}</dt>
-      <dd className={`mt-0.5 text-[0.95rem] text-ivory ${mono ? "font-mono tracking-widest" : ""}`}>{value}</dd>
+      <dd className={`mt-0.5 text-[0.95rem] text-pearl ${mono ? "font-mono tracking-widest" : ""}`}>{value}</dd>
     </div>
   );
 }

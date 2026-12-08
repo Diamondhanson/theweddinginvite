@@ -8,9 +8,10 @@ export const contentType = "image/png";
 
 const GOLD = "#d9b677";
 const GOLD_LIGHT = "#f1dfb4";
-const BURNT = "#b04d24";
-const NIGHT = "#24150f";
-const ESPRESSO = "#3c2821";
+const BURNT = "#7a1f36";
+const ROYAL = "#1f3c9e";
+const NIGHT = "#0a1230";
+const ESPRESSO = "#14224f";
 
 async function loadFont(weight: number): Promise<ArrayBuffer | null> {
   try {
@@ -33,7 +34,7 @@ function Band({ y }: { y: number }) {
         <path
           key={i}
           d={i % 2 === 0 ? `M${i * 32} 22 L${i * 32 + 16} 2 L${i * 32 + 32} 22Z` : `M${i * 32} 0 L${i * 32 + 16} 20 L${i * 32 + 32} 0Z`}
-          fill={i % 2 === 0 ? GOLD : BURNT}
+          fill={i % 2 === 0 ? GOLD : i % 4 === 1 ? ROYAL : BURNT}
         />
       ))}
     </svg>
@@ -61,8 +62,8 @@ export default async function Image() {
         }}
       >
         {/* the two doors */}
-        <div style={{ display: "flex", width: 600, height: 630, background: "#2a1912", borderRight: `2px solid ${GOLD}` }} />
-        <div style={{ display: "flex", width: 600, height: 630, background: "#2a1912", borderLeft: `2px solid ${GOLD}` }} />
+        <div style={{ display: "flex", width: 600, height: 630, background: "#101b42", borderRight: `2px solid ${GOLD}` }} />
+        <div style={{ display: "flex", width: 600, height: 630, background: "#101b42", borderLeft: `2px solid ${GOLD}` }} />
         {/* inner door panels */}
         <div style={{ display: "flex", position: "absolute", left: 46, top: 58, width: 508, height: 514, border: `1px solid rgba(217,182,119,0.35)` }} />
         <div style={{ display: "flex", position: "absolute", left: 646, top: 58, width: 508, height: 514, border: `1px solid rgba(217,182,119,0.35)` }} />

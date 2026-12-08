@@ -18,7 +18,7 @@ interface MonogramProps {
 export function Monogram({ className, animated = false, tone = "gold" }: MonogramProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const foil = `foil${uid}`;
-  const letterFill = tone === "gold" ? `url(#${foil})` : "var(--color-espresso)";
+  const letterFill = tone === "gold" ? `url(#${foil})` : "var(--color-navy)";
 
   const letter: Variants = {
     hidden: { opacity: 0, y: 18, scale: 0.94 },
@@ -73,7 +73,7 @@ export function Monogram({ className, animated = false, tone = "gold" }: Monogra
       </motion.text>
       <motion.text
         x="150" y="138" textAnchor="middle"
-        fill={tone === "gold" ? "var(--color-gold-light)" : "var(--color-burnt)"}
+        fill={tone === "gold" ? "var(--color-gold-light)" : "var(--color-burgundy)"}
         fontFamily="var(--font-script)" fontSize="78"
         variants={letter} initial={initial} animate="show" custom={2} style={box}
       >
@@ -87,7 +87,7 @@ export function Monogram({ className, animated = false, tone = "gold" }: Monogra
       </motion.g>
       <motion.g variants={fade} initial={initial} animate="show">
         <path d="M150 168 L158 176 L150 184 L142 176Z" fill={`url(#${foil})`} />
-        <path d="M150 173 L153 176 L150 179 L147 176Z" fill="var(--color-burnt)" />
+        <path d="M150 173 L153 176 L150 179 L147 176Z" fill="var(--color-burgundy)" />
       </motion.g>
 
       <motion.text

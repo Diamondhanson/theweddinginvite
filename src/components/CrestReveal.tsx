@@ -88,7 +88,7 @@ export function CrestReveal() {
               Knock to Enter
             </motion.button>
             <motion.p
-              className="mt-4 text-xs tracking-[0.2em] text-ivory/50"
+              className="mt-4 text-xs tracking-[0.2em] text-pearl/50"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 3.8, duration: 1 }}
