@@ -37,7 +37,7 @@ export const weddingConfig = {
   siteDescription:
     "Saturday, 20 February 2027 · Dallas Multipurpose Hall, Bamenda. Open your invitation and confirm your presence.",
   /** Link-preview image (regenerate with `npm run og` while `npm run dev` is running) */
-  shareImage: "/og-invite.png?v=2",
+  shareImage: "/og-invite.jpg?v=3",
   headline: "Diamond & Gold",
   year: "2027",
   hashtag: "#DiamondAndGold2027",

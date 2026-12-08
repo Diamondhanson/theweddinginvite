@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "og": "curl -sf -o public/og-invite.png http://localhost:3000/api/og && echo \"Saved public/og-invite.png\""
+    "og": "curl -sf -o /tmp/og-invite.png http://localhost:3000/api/og && sips -s format jpeg -s formatOptions 45 /tmp/og-invite.png --out public/og-invite.jpg >/dev/null && echo \"Saved public/og-invite.jpg (bump ?v= in shareImage)\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -4,7 +4,7 @@ import { CoupleIllustrationSvg } from "@/components/art/CoupleIllustration";
 import { weddingConfig as c } from "@/data/wedding-config";
 
 /**
- * DEV-ONLY generator for the link-preview image (public/og-invite.png).
+ * DEV-ONLY generator for the link-preview image (public/og-invite.jpg).
  * WhatsApp gives up on slow previews, so the live site serves a static PNG.
  * To regenerate after changing names/date/colours:
  *   npm run dev   →   npm run og

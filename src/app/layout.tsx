@@ -44,7 +44,7 @@ export const metadata: Metadata = {
         url: weddingConfig.shareImage,
         width: 1200,
         height: 630,
-        type: "image/png",
+        type: "image/jpeg",
         alt: "You are invited to the traditional wedding of Diamond & Golda — 20 February 2027, Bamenda",
       },
     ],
