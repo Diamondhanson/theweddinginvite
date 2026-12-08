@@ -26,7 +26,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
   // returning guests see their existing gate pass
   useEffect(() => {
     let alive = true;
-    getSavedRsvp().then((saved) => {
+    getSavedRsvp(guest?.code).then((saved) => {
       if (!alive || !saved) return;
       setRecord(saved);
       setFullName(saved.fullName);
@@ -36,7 +36,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [guest?.code]);
 
   const switchToOpen = () => {
     setPersonal(false);
@@ -64,8 +64,8 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
       setRecord(saved);
       setEditing(false);
       document.getElementById("rsvp")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch {
-      setSubmitError("Something went wrong sending your reply. Please try again.");
+    } catch (err) {
+      setSubmitError(err instanceof Error && err.message ? err.message : "Something went wrong sending your reply. Please try again.");
     } finally {
       setSubmitting(false);
     }

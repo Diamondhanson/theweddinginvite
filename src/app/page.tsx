@@ -7,14 +7,14 @@ import { RsvpForm } from "@/components/RsvpForm";
 import { SectionHeading } from "@/components/Reveal";
 import { Schedule } from "@/components/Schedule";
 import { BeadDivider } from "@/components/art/Dividers";
-import { resolveGuest } from "@/data/guests";
+import { resolveGuest } from "@/lib/guests-server";
 import { weddingConfig as c } from "@/data/wedding-config";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /** Reads ?guest= / ?code= and hands a resolved guest to the client form. */
 async function GuestRsvp({ searchParams }: { searchParams: SearchParams }) {
-  const guest = resolveGuest(await searchParams);
+  const guest = await resolveGuest(await searchParams);
   return <RsvpForm guest={guest} />;
 }
 

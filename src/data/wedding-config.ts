@@ -142,6 +142,11 @@ export const weddingConfig = {
       "Your seat is reserved. We cannot wait to celebrate with you!",
   },
 
+  // ── Admin: message sent with each personal link ─────────
+  /** {name} and {link} are replaced for each guest */
+  inviteMessage:
+    "Dear {name},\n\nWith joy, Bambot Hanson (Diamond) & Akwa Gabriella Golda invite you to celebrate their traditional wedding on Saturday, 20 February 2027 at Dallas Multipurpose Hall, Hospital Roundabout, Bamenda.\n\nOpen your personal invitation and confirm your presence here:\n{link}",
+
   // ── Contact / footer ─────────────────────────────────────
   contact: {
     /** WhatsApp contacts. `number` is international format (Cameroon +237), digits only */

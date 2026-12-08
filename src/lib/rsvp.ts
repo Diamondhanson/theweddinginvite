@@ -1,8 +1,7 @@
 /**
- * RSVP service — currently MOCKED (browser localStorage).
- * Every function below is the single place to swap in Supabase later;
- * the UI only ever talks to this file.
+ * RSVP service used by the UI. Persists to Supabase via a server action.
  */
+import { saveRsvp } from "@/app/actions";
 
 /** Only guests who are attending reply, so every stored RSVP is an acceptance. */
 export type Attendance = "accepts";
@@ -25,67 +24,53 @@ export interface RsvpRecord extends RsvpPayload {
   submittedAt: string; // ISO
 }
 
-const STORAGE_KEY = "dg2027:rsvp:v1";
-const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function makePassCode(): string {
-  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no look-alikes
-  let out = "";
-  for (let i = 0; i < 5; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
-  return `DG27-${out}`;
-}
+/** One saved RSVP per invite link, so two guests sharing a phone don't overwrite each other */
+const storageKey = (guestCode?: string) => `dg2027:rsvp:v2:${guestCode || "open"}`;
 
 /**
- * Submit (or update) an RSVP.
- *
- * TODO: Connect Supabase client here
- *   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
- *   const { data, error } = await supabase
- *     .from("rsvps")
- *     .upsert({ ...payload, guest_code: payload.guestCode }, { onConflict: "guest_code" }) // or phone
- *     .select()
- *     .single();
- *   if (error) throw error;
- *   return mapRowToRecord(data);
+ * Submit (or update) an RSVP. Saved in Supabase through the `saveRsvp` server action
+ * (src/app/actions.ts); a copy is kept in localStorage so returning guests see their gate pass.
  */
 export async function submitRsvp(payload: RsvpPayload): Promise<RsvpRecord> {
-  await delay(1100); // feels like a real network round-trip
+  const existing = await getSavedRsvp(payload.guestCode);
+  const result = await saveRsvp({
+    id: existing?.id,
+    fullName: payload.fullName,
+    guestCount: payload.guestCount,
+    note: payload.note,
+    guestCode: payload.guestCode,
+  });
+  if (!result.ok) throw new Error(result.error);
 
-  const existing = await getSavedRsvp();
   const record: RsvpRecord = {
     ...payload,
-    id: existing?.id ?? crypto.randomUUID(),
-    passCode: existing?.passCode ?? makePassCode(),
+    guestCount: result.guestCount,
+    id: result.id,
+    passCode: result.passCode,
     submittedAt: new Date().toISOString(),
   };
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+    localStorage.setItem(storageKey(payload.guestCode), JSON.stringify(record));
   } catch {
     /* private mode / blocked storage — the in-memory record is still returned */
   }
   return record;
 }
 
-/**
- * Look up a previously submitted RSVP so returning guests see their gate pass.
- *
- * TODO: Connect Supabase client here
- *   .from("rsvps").select("*").eq("guest_code", guestCode).maybeSingle()
- */
-export async function getSavedRsvp(): Promise<RsvpRecord | null> {
+/** Previously submitted RSVP on this device, so returning guests see their gate pass. */
+export async function getSavedRsvp(guestCode?: string): Promise<RsvpRecord | null> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey(guestCode));
     return raw ? (JSON.parse(raw) as RsvpRecord) : null;
   } catch {
     return null;
   }
 }
 
-/** TODO: Connect Supabase client here (delete or flag the row if you allow retractions) */
-export async function clearSavedRsvp(): Promise<void> {
+export async function clearSavedRsvp(guestCode?: string): Promise<void> {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(storageKey(guestCode));
   } catch {
     /* noop */
   }

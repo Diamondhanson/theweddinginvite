@@ -1,14 +1,12 @@
-import { weddingConfig } from "./wedding-config";
-
 /**
- * Sample guest list — shows how pre-populated invitees map to URL slugs.
+ * Shared guest helpers + a SAMPLE list.
+ * Real guests live in the Supabase `guests` table and are created from /admin.
+ * The sample list below is only used when Supabase isn't configured (local dev).
  *
  *   /?code=jean-paul-mbarga          → matches `slug`
  *   /?guest=Jean-Paul+Mbarga         → slugified, then matched
  *   /?guest=Someone+Not+Listed       → greets them by name, uses `unlistedMaxGuests`
  *   /                                → open form (no personalisation)
- *
- * TODO: Replace this file with a Supabase `guests` table query when the backend is ready.
  */
 export interface Guest {
   /** URL-safe id: lowercase, hyphenated. Use it as the personal-invite `?code=` */
@@ -32,7 +30,7 @@ export const guests: Guest[] = [
 export function slugify(input: string): string {
   return input
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
@@ -51,41 +49,4 @@ export interface ResolvedGuest {
   phone?: string;
   /** true when matched on the guest list */
   listed: boolean;
-}
-
-type Params = Record<string, string | string[] | undefined>;
-
-const first = (v: string | string[] | undefined) =>
-  (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
-
-/**
- * Turns URL search params into a personalised guest, or `null` (→ open form).
- * `?code=` must match the list. `?guest=` matches the list if it can,
- * otherwise falls back to greeting the typed name.
- */
-export function resolveGuest(params: Params): ResolvedGuest | null {
-  const code = first(params.code);
-  const guestParam = first(params.guest);
-
-  if (code) {
-    const g = findGuestBySlug(code);
-    if (g) {
-      return { name: g.name, code: g.slug, maxGuests: g.maxGuests, phone: g.phone, listed: true };
-    }
-  }
-
-  if (guestParam) {
-    const name = guestParam.replace(/\s+/g, " ").slice(0, 80);
-    const g = findGuestBySlug(name);
-    if (g) {
-      return { name: g.name, code: g.slug, maxGuests: g.maxGuests, phone: g.phone, listed: true };
-    }
-    return {
-      name,
-      maxGuests: weddingConfig.rsvp.unlistedMaxGuests,
-      listed: false,
-    };
-  }
-
-  return null;
 }
