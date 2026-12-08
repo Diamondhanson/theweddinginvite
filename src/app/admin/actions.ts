@@ -22,7 +22,7 @@ export interface CreatedLink {
 }
 
 export type CreateGuestsResult =
-  | { ok: true; created: CreatedLink[]; problems: { line: string; reason: string }[] }
+  | { ok: true; created: CreatedLink[]; problems: { index: number; reason: string }[] }
   | { ok: false; error: string };
 
 export async function login(_prev: { error?: string } | undefined, formData: FormData) {
@@ -42,34 +42,23 @@ async function requireAdmin() {
   if (!isSupabaseConfigured()) throw new Error("Supabase is not configured on the server.");
 }
 
-/** Splits "Name, 677 12 34 56" (comma, tab or semicolon; or the number at the end of the line). */
-function parseLine(line: string): { name: string; phoneRaw: string } {
-  const cleaned = line.replace(/\s+/g, " ").trim();
-  const sep = cleaned.match(/^(.*?)\s*[,;\t]\s*([^,;\t]*)$/);
-  if (sep) return { name: sep[1].trim(), phoneRaw: sep[2].trim() };
-  const tail = cleaned.match(/^(.*?)\s+(\+?[\d\s().-]{8,})$/);
-  if (tail) return { name: tail[1].trim(), phoneRaw: tail[2].trim() };
-  return { name: cleaned, phoneRaw: "" };
-}
-
 /**
- * Accepts one or many lines of "Name, WhatsApp number".
- * Each number can belong to only one invite. Returns a personal link for each new guest.
+ * Creates one personal link per guest. Every guest must have a name and the
+ * WhatsApp number the invite will be sent to; each number can be used only once.
+ * Rows that can't be created come back in `problems` with their index and a reason.
  */
-export async function createGuests(input: { lines: string; maxGuests: number }): Promise<CreateGuestsResult> {
+export async function createGuests(input: {
+  guests: { name: string; phone: string; maxGuests: number }[];
+}): Promise<CreateGuestsResult> {
   try {
     await requireAdmin();
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
 
-  const maxGuests = Math.min(Math.max(Math.round(Number(input.maxGuests) || 1), 1), 20);
-  const lines = String(input.lines ?? "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (lines.length === 0) return { ok: false, error: "Add at least one line: Name, WhatsApp number." };
-  if (lines.length > 300) return { ok: false, error: "Please add at most 300 guests at a time." };
+  const list = Array.isArray(input.guests) ? input.guests : [];
+  if (list.length === 0) return { ok: false, error: "Add at least one guest with a name and WhatsApp number." };
+  if (list.length > 300) return { ok: false, error: "Please add at most 300 guests at a time." };
 
   const db = getSupabase();
   const { data: existing, error: readError } = await db.from("guests").select("slug, phone, name");
@@ -79,35 +68,25 @@ export async function createGuests(input: { lines: string; maxGuests: number }):
     (existing ?? []).filter((r) => r.phone).map((r) => [r.phone as string, r.name as string]),
   );
 
-  const problems: { line: string; reason: string }[] = [];
+  const problems: { index: number; reason: string }[] = [];
   const rows: { name: string; slug: string; phone: string; max_guests: number }[] = [];
-  for (const line of lines) {
-    const { name, phoneRaw } = parseLine(line);
-    const shortName = name.slice(0, 80);
-    if (shortName.length < 2) {
-      problems.push({ line, reason: "missing name" });
-      continue;
-    }
-    const phone = normalizePhone(phoneRaw);
-    if (!phone) {
-      problems.push({ line, reason: "missing or invalid WhatsApp number" });
-      continue;
-    }
+  list.forEach((g, index) => {
+    const name = String(g?.name ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (name.length < 2) return problems.push({ index, reason: "Enter a name" });
+    const phone = normalizePhone(String(g?.phone ?? ""));
+    if (!phone) return problems.push({ index, reason: "Enter a valid WhatsApp number" });
     if (phoneOwner.has(phone)) {
-      problems.push({ line, reason: `number already used for ${phoneOwner.get(phone)}` });
-      continue;
+      return problems.push({ index, reason: `This number is already used for ${phoneOwner.get(phone)}` });
     }
-    const base = slugify(shortName);
-    if (!base) {
-      problems.push({ line, reason: "name needs at least one letter or digit" });
-      continue;
-    }
+    const base = slugify(name);
+    if (!base) return problems.push({ index, reason: "The name needs at least one letter or digit" });
     let slug = base;
     for (let i = 2; takenSlugs.has(slug); i++) slug = `${base}-${i}`;
     takenSlugs.add(slug);
-    phoneOwner.set(phone, shortName);
-    rows.push({ name: shortName, slug, phone, max_guests: maxGuests });
-  }
+    phoneOwner.set(phone, name);
+    const maxGuests = Math.min(Math.max(Math.round(Number(g?.maxGuests) || 1), 1), 20);
+    rows.push({ name, slug, phone, max_guests: maxGuests });
+  });
 
   if (rows.length === 0) return { ok: true, created: [], problems };
 

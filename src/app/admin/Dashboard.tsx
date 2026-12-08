@@ -91,72 +91,152 @@ function Card({ title, children, aside }: { title: string; children: React.React
 
 /* ── Create one or many personal links ─────────────────────── */
 
+interface DraftGuest {
+  key: number;
+  name: string;
+  phone: string;
+  maxGuests: number;
+  error?: string;
+}
+
+let draftKey = 0;
+const emptyDraft = (): DraftGuest => ({ key: ++draftKey, name: "", phone: "", maxGuests: 1 });
+
 function CreateLinks() {
   const router = useRouter();
-  const [lines, setLines] = useState("");
-  const [maxGuests, setMaxGuests] = useState(1);
+  // first row has a fixed key so server and client render the same ids
+  const [rows, setRows] = useState<DraftGuest[]>([{ key: 0, name: "", phone: "", maxGuests: 1 }]);
   const [created, setCreated] = useState<CreatedLink[]>([]);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const [copiedAll, setCopiedAll] = useState(false);
-  const count = lines.split(/\r?\n/).filter((n) => n.trim().length >= 2).length;
+
+  const filled = rows.filter((r) => r.name.trim() || r.phone.trim());
+  const update = (key: number, patch: Partial<DraftGuest>) =>
+    setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch, error: undefined } : r)));
+  const remove = (key: number) =>
+    setRows((rs) => (rs.length === 1 ? [emptyDraft()] : rs.filter((r) => r.key !== key)));
 
   const submit = () =>
     start(async () => {
       setError("");
-      const res = await createGuests({ lines, maxGuests });
+      // quick checks before sending
+      let bad = false;
+      const checked = filled.map((r) => {
+        const err = r.name.trim().length < 2 ? "Enter a name" : !r.phone.trim() ? "Enter their WhatsApp number" : undefined;
+        if (err) bad = true;
+        return { ...r, error: err };
+      });
+      if (bad) {
+        setRows(checked);
+        return;
+      }
+
+      const res = await createGuests({
+        guests: filled.map((r) => ({ name: r.name, phone: r.phone, maxGuests: r.maxGuests })),
+      });
       if (!res.ok) return setError(res.error);
       setCreated(res.created);
-      // keep only the lines that need fixing in the box
-      setLines(res.problems.map((p) => p.line).join("\n"));
-      if (res.problems.length)
-        setError(`Not created — fix and try again:\n${res.problems.map((p) => `• ${p.line} — ${p.reason}`).join("\n")}`);
+      // keep only the rows that need fixing
+      const failed = res.problems.map((p) => ({ ...filled[p.index], error: p.reason }));
+      setRows(failed.length ? failed : [emptyDraft()]);
+      if (failed.length) setError(`${failed.length} not created — fix the highlighted ${failed.length === 1 ? "row" : "rows"}.`);
       router.refresh();
     });
 
   return (
     <Card title="Create invite links">
-      <label htmlFor="names" className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70">
-        Name, WhatsApp number — one guest per line
-      </label>
-      <textarea
-        id="names"
-        className="field min-h-36"
-        placeholder={"Jean-Paul Mbarga, 677 12 34 56\nAunty Rose Fonkou, 690 11 22 33\nThe Tabi Family, +237 655 44 33 22"}
-        value={lines}
-        onChange={(e) => setLines(e.target.value)}
-      />
-      <p className="mt-1.5 text-xs text-navy/55">
-        Use the number you&apos;ll send the invite to — guests must confirm with that same number. Each number can only be used once.
+      <p className="-mt-2 mb-4 text-xs text-navy/60">
+        Use the WhatsApp number you&apos;ll send the invite to — guests must confirm with that same number. Each number
+        can only be used once.
       </p>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <label htmlFor="max" className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70">
-            People per invite
-          </label>
-          <select
-            id="max"
-            className="field w-auto pr-10"
-            value={maxGuests}
-            onChange={(e) => setMaxGuests(Number(e.target.value))}
-          >
-            {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
-              <option key={n} value={n}>
-                {n === 1 ? "1 (just them)" : `Up to ${n}`}
-              </option>
-            ))}
-          </select>
-        </div>
+
+      <ul className="grid gap-3">
+        {rows.map((r, i) => (
+          <li key={r.key} className={`rounded-2xl border p-3 ${r.error ? "border-burgundy/60 bg-burgundy/5" : "border-caramel/30 bg-white/50"}`}>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-navy/50">Guest {i + 1}</span>
+              {(rows.length > 1 || r.name || r.phone) && (
+                <button
+                  type="button"
+                  onClick={() => remove(r.key)}
+                  className="text-xs font-semibold text-burgundy hover:underline"
+                  aria-label={`Remove guest ${i + 1}`}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_auto]">
+              <div>
+                <label htmlFor={`name-${r.key}`} className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-navy/70">
+                  Name
+                </label>
+                <input
+                  id={`name-${r.key}`}
+                  className="field py-2.5"
+                  placeholder="e.g. Jean-Paul Mbarga"
+                  autoComplete="off"
+                  value={r.name}
+                  onChange={(e) => update(r.key, { name: e.target.value })}
+                />
+              </div>
+              <div>
+                <label htmlFor={`phone-${r.key}`} className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-navy/70">
+                  WhatsApp number
+                </label>
+                <input
+                  id={`phone-${r.key}`}
+                  className="field py-2.5"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
+                  placeholder="e.g. 677 12 34 56"
+                  value={r.phone}
+                  onChange={(e) => update(r.key, { phone: e.target.value })}
+                />
+              </div>
+              <div>
+                <label htmlFor={`max-${r.key}`} className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-navy/70">
+                  People
+                </label>
+                <select
+                  id={`max-${r.key}`}
+                  className="field w-full py-2.5 sm:w-auto"
+                  value={r.maxGuests}
+                  onChange={(e) => update(r.key, { maxGuests: Number(e.target.value) })}
+                >
+                  {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
+                    <option key={n} value={n}>
+                      {n === 1 ? "1" : `Up to ${n}`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {r.error && <p className="mt-2 text-sm text-burgundy">{r.error}</p>}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setRows((rs) => [...rs, emptyDraft()])}
+          className="btn-outline rounded-full px-5 py-2.5 text-xs font-semibold"
+        >
+          + Add another guest
+        </button>
         <button
           type="button"
           onClick={submit}
-          disabled={pending || count === 0}
+          disabled={pending || filled.length === 0}
           className="btn-gold rounded-full px-7 py-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.22em] disabled:opacity-50"
         >
-          {pending ? "Creating…" : count > 1 ? `Create ${count} links` : "Create link"}
+          {pending ? "Creating…" : filled.length > 1 ? `Create ${filled.length} links` : "Create link"}
         </button>
       </div>
-      {error && <p className="mt-3 whitespace-pre-line text-sm text-burgundy">{error}</p>}
+      {error && <p className="mt-3 text-sm text-burgundy">{error}</p>}
 
       {created.length > 0 && (
         <div className="mt-6 rounded-2xl border border-royal/25 bg-white/70 p-4">
