@@ -41,6 +41,7 @@
   --animate-twinkle: twinkle 3.6s ease-in-out infinite;
   --animate-float: float 5s ease-in-out infinite;
   --animate-shimmer: shimmer 6s linear infinite;
+  --animate-cue: cue 1.6s ease-in-out infinite;
 
   @keyframes twinkle {
     0%,
@@ -60,6 +61,17 @@
     }
     50% {
       transform: translateY(6px);
+    }
+  }
+  @keyframes cue {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(6px);
+      opacity: 0.6;
     }
   }
   @keyframes shimmer {
@@ -193,7 +205,59 @@ body {
   border-color: var(--color-burgundy);
 }
 
+/* Big, attention-grabbing call to action: breathing glow + light sweep */
+.btn-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: cta-pulse 2.2s ease-in-out infinite;
+}
+.btn-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: cta-shine 2.8s ease-in-out infinite;
+}
+@keyframes cta-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(217, 182, 119, 0.65),
+      0 14px 34px -12px rgba(217, 182, 119, 0.7);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      0 0 0 14px rgba(217, 182, 119, 0),
+      0 18px 40px -10px rgba(217, 182, 119, 0.9);
+  }
+}
+@keyframes cta-shine {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+.btn-cta:disabled {
+  animation: none;
+}
+.btn-cta:disabled::after {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .btn-cta,
+  .btn-cta::after,
+  .animate-cue {
+    animation: none;
+  }
   html {
     scroll-behavior: auto;
   }

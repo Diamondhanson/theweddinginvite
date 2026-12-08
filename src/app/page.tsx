@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { CrestReveal } from "@/components/CrestReveal";
+import { ScrollCue } from "@/components/ScrollCue";
 import { DressCode } from "@/components/DressCode";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
@@ -28,6 +29,7 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <CrestReveal />
+      <ScrollCue />
       <main className="mx-auto w-full max-w-[480px] overflow-hidden bg-pearl md:my-10 md:rounded-[2rem] md:border md:border-gold/40 md:shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)]">
         <Hero />
         <Schedule />

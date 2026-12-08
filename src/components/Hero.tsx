@@ -62,7 +62,7 @@ export function Hero() {
         <motion.div {...rise(0.5)} className="mt-10">
           <a
             href="#rsvp"
-            className="btn-gold inline-flex items-center gap-3 rounded-full px-9 py-4 text-[0.78rem] font-semibold uppercase tracking-[0.25em]"
+            className="btn-gold btn-cta inline-flex items-center gap-3 rounded-full px-9 py-5 text-[0.95rem] font-bold uppercase tracking-[0.2em]"
           >
             Confirm Your Presence
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -243,7 +243,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-gold mt-6 flex w-full items-center justify-center gap-3 rounded-full px-6 py-4 text-[0.78rem] font-semibold uppercase tracking-[0.25em] disabled:opacity-70"
+              className="btn-gold btn-cta mt-8 flex w-full items-center justify-center gap-3 rounded-full px-6 py-5 text-[1.02rem] font-bold uppercase tracking-[0.2em] disabled:opacity-70"
             >
               {submitting ? (
                 <>
