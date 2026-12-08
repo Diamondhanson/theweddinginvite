@@ -9,6 +9,11 @@ import { useId } from "react";
  */
 export function CoupleIllustration({ className }: { className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  return <CoupleIllustrationSvg uid={uid} className={className} />;
+}
+
+/** Hook-free version (used to render the link-preview image). */
+export function CoupleIllustrationSvg({ uid, className }: { uid: string; className?: string }) {
   const foil = `foil${uid}`;
   const arch = `arch${uid}`;
   const lattice = `lat${uid}`;

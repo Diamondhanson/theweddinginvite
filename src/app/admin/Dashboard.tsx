@@ -248,13 +248,13 @@ function CreateLinks() {
               <button
                 type="button"
                 onClick={async () => {
-                  const ok = await copy(created.map((g) => `${g.name} — ${g.url}`).join("\n"));
+                  const ok = await copy(created.map((g) => message(g.name, g.url)).join("\n\n— — —\n\n"));
                   setCopiedAll(ok);
                   setTimeout(() => setCopiedAll(false), 1800);
                 }}
                 className="btn-outline rounded-full px-4 py-2 text-xs font-semibold"
               >
-                {copiedAll ? "Copied!" : "Copy all"}
+                {copiedAll ? "Copied!" : "Copy all invitations"}
               </button>
             )}
           </div>
@@ -281,11 +281,11 @@ function LinkRow({ name, url, phone }: { name: string; url: string; phone: strin
       <p className="text-xs font-medium text-navy/70">{formatPhone(phone)}</p>
       <p className="mt-0.5 break-all text-xs text-navy/60">{url}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
-        <SmallButton onClick={async () => (await copy(url)) && flash("link")}>
-          {copied === "link" ? "Copied!" : "Copy link"}
+        <SmallButton primary onClick={async () => (await copy(message(name, url))) && flash("msg")}>
+          {copied === "msg" ? "Copied!" : "Copy invitation"}
         </SmallButton>
-        <SmallButton onClick={async () => (await copy(message(name, url))) && flash("msg")}>
-          {copied === "msg" ? "Copied!" : "Copy message"}
+        <SmallButton onClick={async () => (await copy(url)) && flash("link")}>
+          {copied === "link" ? "Copied!" : "Link only"}
         </SmallButton>
         <a
           href={whatsappShare(name, url, phone)}
@@ -300,12 +300,24 @@ function LinkRow({ name, url, phone }: { name: string; url: string; phone: strin
   );
 }
 
-function SmallButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+function SmallButton({
+  children,
+  onClick,
+  primary,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  primary?: boolean;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full border border-caramel/60 px-3.5 py-1.5 text-xs font-semibold text-navy hover:bg-navy hover:text-pearl"
+      className={
+        primary
+          ? "rounded-full bg-navy px-3.5 py-1.5 text-xs font-semibold text-gold-light hover:bg-royal"
+          : "rounded-full border border-caramel/60 px-3.5 py-1.5 text-xs font-semibold text-navy hover:bg-navy hover:text-pearl"
+      }
     >
       {children}
     </button>
@@ -460,8 +472,8 @@ function GuestRow({ guest: g }: { guest: DashboardGuest }) {
           </>
         ) : (
           <>
-            <CopyButton text={g.url} label="Copy link" />
-            <CopyButton text={message(g.name, g.url)} label="Copy message" />
+            <CopyButton text={message(g.name, g.url)} label="Copy invitation" primary />
+            <CopyButton text={g.url} label="Link only" />
             <a
               href={whatsappShare(g.name, g.url, g.phone)}
               target="_blank"
@@ -499,10 +511,11 @@ function GuestRow({ guest: g }: { guest: DashboardGuest }) {
   );
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
+function CopyButton({ text, label, primary }: { text: string; label: string; primary?: boolean }) {
   const [done, setDone] = useState(false);
   return (
     <SmallButton
+      primary={primary}
       onClick={async () => {
         if (await copy(text)) {
           setDone(true);

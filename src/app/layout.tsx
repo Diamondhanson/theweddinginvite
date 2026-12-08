@@ -38,11 +38,22 @@ export const metadata: Metadata = {
     description: weddingConfig.siteDescription,
     type: "website",
     siteName: "Diamond & Gold 2027",
+    url: "/",
+    images: [
+      {
+        url: weddingConfig.shareImage,
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "You are invited to the traditional wedding of Diamond & Golda — 20 February 2027, Bamenda",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: weddingConfig.siteTitle,
     description: weddingConfig.siteDescription,
+    images: [weddingConfig.shareImage],
   },
 };
 

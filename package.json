@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "og": "curl -sf -o public/og-invite.png http://localhost:3000/api/og && echo \"Saved public/og-invite.png\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

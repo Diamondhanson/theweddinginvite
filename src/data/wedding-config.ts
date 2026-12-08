@@ -32,9 +32,12 @@ const ADDRESS = "Hospital Roundabout, Bamenda, Cameroon";
 
 export const weddingConfig = {
   // ── Brand ────────────────────────────────────────────────
-  siteTitle: "Diamond & Golda — Diamond & Gold 2027",
+  siteTitle: "You're invited · Diamond & Golda's Traditional Wedding",
+  /** One-liner shown under the title in WhatsApp / social link previews */
   siteDescription:
-    "You are warmly invited to the traditional wedding of Diamond & Golda on 20 February 2027 in Bamenda, Cameroon.",
+    "Saturday, 20 February 2027 · Dallas Multipurpose Hall, Bamenda. Open your invitation and confirm your presence.",
+  /** Link-preview image (regenerate with `npm run og` while `npm run dev` is running) */
+  shareImage: "/og-invite.png?v=2",
   headline: "Diamond & Gold",
   year: "2027",
   hashtag: "#DiamondAndGold2027",
@@ -145,7 +148,7 @@ export const weddingConfig = {
   // ── Admin: message sent with each personal link ─────────
   /** {name} and {link} are replaced for each guest */
   inviteMessage:
-    "Dear {name},\n\nWith joy, Bambot Hanson (Diamond) & Akwa Gabriella Golda invite you to celebrate their traditional wedding on Saturday, 20 February 2027 at Dallas Multipurpose Hall, Hospital Roundabout, Bamenda.\n\nOpen your personal invitation and confirm your presence here:\n{link}",
+    "Dear {name},\n\nYou are warmly invited to the traditional wedding of *Bambot Hanson (Diamond)* & *Akwa Gabriella Golda* on *Saturday, 20 February 2027* at Dallas Multipurpose Hall, Hospital Roundabout, Bamenda.\n\nPlease tap the link below to open your personal invitation and confirm your presence before 5 February 2027:\n{link}\n\nKindly confirm with this same WhatsApp number. We can't wait to celebrate with you! 💙",
 
   // ── Contact / footer ─────────────────────────────────────
   contact: {
