@@ -28,7 +28,7 @@ function makePassCode(): string {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const NOT_INVITED =
-  "This number isn't on our guest list. Please use the same WhatsApp number your invitation was sent to.";
+  "Sorry, this number isn't on our guest list. If you're sure you were invited, please check the number for typing mistakes and try again — it must be the same WhatsApp number your invitation was sent to.";
 const ALREADY_CONFIRMED = "This number has already confirmed attendance. Each invitation can only be confirmed once.";
 
 /**
