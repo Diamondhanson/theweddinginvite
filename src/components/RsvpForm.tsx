@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useId, useState } from "react";
 import { weddingConfig as c } from "@/data/wedding-config";
 import type { ResolvedGuest } from "@/data/guests";
-import { getSavedRsvp, submitRsvp, validateRsvp, type RsvpRecord } from "@/lib/rsvp";
+import { RsvpError, getSavedRsvp, submitRsvp, validateRsvp, type RsvpRecord } from "@/lib/rsvp";
 import { BeadDivider } from "./art/Dividers";
 import { GatePass } from "./GatePass";
 
@@ -15,7 +15,9 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
   const [fullName, setFullName] = useState(guest?.name ?? "");
   const [guestCount, setGuestCount] = useState(1);
   const [note, setNote] = useState("");
+  const [phone, setPhone] = useState("");
   const [nameError, setNameError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [record, setRecord] = useState<RsvpRecord | null>(null);
@@ -30,6 +32,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
       if (!alive || !saved) return;
       setRecord(saved);
       setFullName(saved.fullName);
+      setPhone(saved.phone ?? "");
       setGuestCount(Math.max(1, saved.guestCount));
       setNote(saved.note);
     });
@@ -43,19 +46,22 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
     setFullName("");
     setGuestCount(1);
     setNameError("");
+    setPhoneError("");
   };
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const found = validateRsvp({ fullName });
+    const found = validateRsvp({ fullName, phone });
     setNameError(found.fullName ?? "");
-    if (found.fullName) return;
+    setPhoneError(found.phone ?? "");
+    if (found.fullName || found.phone) return;
 
     setSubmitting(true);
     setSubmitError("");
     try {
       const saved = await submitRsvp({
         fullName: fullName.trim(),
+        phone: phone.trim(),
         attendance: "accepts",
         guestCount: Math.min(guestCount, maxGuests),
         note: note.trim(),
@@ -65,7 +71,11 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
       setEditing(false);
       document.getElementById("rsvp")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
-      setSubmitError(err instanceof Error && err.message ? err.message : "Something went wrong sending your reply. Please try again.");
+      const message =
+        err instanceof Error && err.message ? err.message : "Something went wrong sending your reply. Please try again.";
+      if (err instanceof RsvpError && err.field === "phone") setPhoneError(message);
+      else if (err instanceof RsvpError && err.field === "fullName") setNameError(message);
+      else setSubmitError(message);
     } finally {
       setSubmitting(false);
     }
@@ -107,7 +117,7 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
                 <p className="font-display text-lg italic text-navy/75">
                   We can&apos;t wait to celebrate with you.
                 </p>
-                <p className="mt-1 text-sm text-navy/60">Enter your name below to confirm.</p>
+                <p className="mt-1 text-sm text-navy/60">Enter your name and WhatsApp number to confirm.</p>
               </div>
             )}
 
@@ -132,6 +142,39 @@ export function RsvpForm({ guest }: { guest: ResolvedGuest | null }) {
                   aria-invalid={Boolean(nameError)}
                 />
                 {nameError && <p className="mt-1.5 text-sm text-burgundy">{nameError}</p>}
+              </div>
+
+              {/* WhatsApp number — must match the invite */}
+              <div>
+                <label
+                  htmlFor={`${uid}-phone`}
+                  className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70"
+                >
+                  WhatsApp number
+                </label>
+                <input
+                  id={`${uid}-phone`}
+                  className="field"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="e.g. 6 77 12 34 56"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (phoneError) setPhoneError("");
+                  }}
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={`${uid}-phone-note`}
+                />
+                <p id={`${uid}-phone-note`} className="mt-1.5 text-xs leading-snug text-navy/60">
+                  Please use the same WhatsApp number you received this invitation on.
+                </p>
+                {phoneError && (
+                  <p role="alert" className="mt-1.5 rounded-lg bg-burgundy/10 px-3 py-2 text-sm text-burgundy">
+                    {phoneError}
+                  </p>
+                )}
               </div>
 
               {/* guest count */}

@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { weddingConfig as c } from "@/data/wedding-config";
+import { formatPhone } from "@/lib/phone";
 import { createGuests, deleteGuest, logout, updateGuest, type CreatedLink } from "./actions";
 
 export interface DashboardGuest {
   id: string;
   name: string;
   slug: string;
+  phone: string | null;
   maxGuests: number;
   url: string;
   rsvp: { fullName: string; guestCount: number; note: string | null; passCode: string } | null;
@@ -25,8 +27,9 @@ export interface OpenRsvp {
 const message = (name: string, link: string) =>
   c.inviteMessage.replaceAll("{name}", name).replaceAll("{link}", link);
 
-const whatsappShare = (name: string, link: string) =>
-  `https://wa.me/?text=${encodeURIComponent(message(name, link))}`;
+/** Opens WhatsApp straight to the guest's chat when we have their number */
+const whatsappShare = (name: string, link: string, phone?: string | null) =>
+  `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(message(name, link))}`;
 
 async function copy(text: string) {
   try {
@@ -90,37 +93,42 @@ function Card({ title, children, aside }: { title: string; children: React.React
 
 function CreateLinks() {
   const router = useRouter();
-  const [names, setNames] = useState("");
+  const [lines, setLines] = useState("");
   const [maxGuests, setMaxGuests] = useState(1);
   const [created, setCreated] = useState<CreatedLink[]>([]);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const [copiedAll, setCopiedAll] = useState(false);
-  const count = names.split(/\r?\n/).filter((n) => n.trim().length >= 2).length;
+  const count = lines.split(/\r?\n/).filter((n) => n.trim().length >= 2).length;
 
   const submit = () =>
     start(async () => {
       setError("");
-      const res = await createGuests({ names, maxGuests });
+      const res = await createGuests({ lines, maxGuests });
       if (!res.ok) return setError(res.error);
       setCreated(res.created);
-      setNames("");
-      if (res.skipped.length) setError(`Skipped: ${res.skipped.join(", ")}`);
+      // keep only the lines that need fixing in the box
+      setLines(res.problems.map((p) => p.line).join("\n"));
+      if (res.problems.length)
+        setError(`Not created — fix and try again:\n${res.problems.map((p) => `• ${p.line} — ${p.reason}`).join("\n")}`);
       router.refresh();
     });
 
   return (
     <Card title="Create invite links">
       <label htmlFor="names" className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70">
-        Guest names — one per line
+        Name, WhatsApp number — one guest per line
       </label>
       <textarea
         id="names"
         className="field min-h-36"
-        placeholder={"Jean-Paul Mbarga\nAunty Rose Fonkou\nThe Tabi Family"}
-        value={names}
-        onChange={(e) => setNames(e.target.value)}
+        placeholder={"Jean-Paul Mbarga, 677 12 34 56\nAunty Rose Fonkou, 690 11 22 33\nThe Tabi Family, +237 655 44 33 22"}
+        value={lines}
+        onChange={(e) => setLines(e.target.value)}
       />
+      <p className="mt-1.5 text-xs text-navy/55">
+        Use the number you&apos;ll send the invite to — guests must confirm with that same number. Each number can only be used once.
+      </p>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <label htmlFor="max" className="mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-navy/70">
@@ -148,7 +156,7 @@ function CreateLinks() {
           {pending ? "Creating…" : count > 1 ? `Create ${count} links` : "Create link"}
         </button>
       </div>
-      {error && <p className="mt-3 text-sm text-burgundy">{error}</p>}
+      {error && <p className="mt-3 whitespace-pre-line text-sm text-burgundy">{error}</p>}
 
       {created.length > 0 && (
         <div className="mt-6 rounded-2xl border border-royal/25 bg-white/70 p-4">
@@ -172,7 +180,7 @@ function CreateLinks() {
           </div>
           <ul className="grid gap-3">
             {created.map((g) => (
-              <LinkRow key={g.id} name={g.name} url={g.url} />
+              <LinkRow key={g.id} name={g.name} url={g.url} phone={g.phone} />
             ))}
           </ul>
         </div>
@@ -181,7 +189,7 @@ function CreateLinks() {
   );
 }
 
-function LinkRow({ name, url }: { name: string; url: string }) {
+function LinkRow({ name, url, phone }: { name: string; url: string; phone: string }) {
   const [copied, setCopied] = useState<"" | "link" | "msg">("");
   const flash = (k: "link" | "msg") => {
     setCopied(k);
@@ -190,6 +198,7 @@ function LinkRow({ name, url }: { name: string; url: string }) {
   return (
     <li className="rounded-xl border border-caramel/25 bg-pearl p-3">
       <p className="font-display text-lg font-semibold text-navy">{name}</p>
+      <p className="text-xs font-medium text-navy/70">{formatPhone(phone)}</p>
       <p className="mt-0.5 break-all text-xs text-navy/60">{url}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         <SmallButton onClick={async () => (await copy(url)) && flash("link")}>
@@ -199,7 +208,7 @@ function LinkRow({ name, url }: { name: string; url: string }) {
           {copied === "msg" ? "Copied!" : "Copy message"}
         </SmallButton>
         <a
-          href={whatsappShare(name, url)}
+          href={whatsappShare(name, url, phone)}
           target="_blank"
           rel="noopener noreferrer"
           className="rounded-full bg-[#1f8f4e] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#187540]"
@@ -232,7 +241,7 @@ function GuestList({ guests }: { guests: DashboardGuest[] }) {
     const s = q.trim().toLowerCase();
     return guests.filter(
       (g) =>
-        (!s || g.name.toLowerCase().includes(s)) &&
+        (!s || g.name.toLowerCase().includes(s) || (g.phone ?? "").includes(s.replace(/\D/g, "") || "~")) &&
         (filter === "all" || (filter === "confirmed" ? g.rsvp : !g.rsvp)),
     );
   }, [guests, q, filter]);
@@ -245,7 +254,7 @@ function GuestList({ guests }: { guests: DashboardGuest[] }) {
       <div className="mb-4 flex flex-wrap gap-2">
         <input
           className="field max-w-xs flex-1 py-2.5"
-          placeholder="Search names…"
+          placeholder="Search name or number…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -282,13 +291,14 @@ function GuestRow({ guest: g }: { guest: DashboardGuest }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(g.name);
   const [max, setMax] = useState(g.maxGuests);
+  const [phone, setPhone] = useState(g.phone ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
   const save = () =>
     start(async () => {
-      const res = await updateGuest({ id: g.id, name, maxGuests: max });
+      const res = await updateGuest({ id: g.id, name, phone, maxGuests: max });
       if (!res.ok) return setError(res.error);
       setEditing(false);
       setError("");
@@ -308,7 +318,15 @@ function GuestRow({ guest: g }: { guest: DashboardGuest }) {
         <div className="min-w-0">
           {editing ? (
             <div className="flex flex-wrap gap-2">
-              <input className="field py-2" value={name} onChange={(e) => setName(e.target.value)} />
+              <input className="field py-2" value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" />
+              <input
+                className="field py-2"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="WhatsApp number"
+                aria-label="WhatsApp number"
+              />
               <select className="field w-auto py-2" value={max} onChange={(e) => setMax(Number(e.target.value))}>
                 {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
                   <option key={n} value={n}>
@@ -321,6 +339,8 @@ function GuestRow({ guest: g }: { guest: DashboardGuest }) {
             <>
               <p className="font-display text-lg font-semibold text-navy">{g.name}</p>
               <p className="text-xs text-navy/55">
+                {g.phone ? formatPhone(g.phone) : <span className="text-burgundy">No number — add one so they can confirm</span>}
+                {" · "}
                 {g.maxGuests === 1 ? "1 person" : `Up to ${g.maxGuests} people`}
               </p>
             </>
@@ -347,14 +367,23 @@ function GuestRow({ guest: g }: { guest: DashboardGuest }) {
         {editing ? (
           <>
             <SmallButton onClick={save}>{pending ? "Saving…" : "Save"}</SmallButton>
-            <SmallButton onClick={() => { setEditing(false); setName(g.name); setMax(g.maxGuests); }}>Cancel</SmallButton>
+            <SmallButton
+              onClick={() => {
+                setEditing(false);
+                setName(g.name);
+                setMax(g.maxGuests);
+                setPhone(g.phone ?? "");
+              }}
+            >
+              Cancel
+            </SmallButton>
           </>
         ) : (
           <>
             <CopyButton text={g.url} label="Copy link" />
             <CopyButton text={message(g.name, g.url)} label="Copy message" />
             <a
-              href={whatsappShare(g.name, g.url)}
+              href={whatsappShare(g.name, g.url, g.phone)}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-[#1f8f4e] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#187540]"

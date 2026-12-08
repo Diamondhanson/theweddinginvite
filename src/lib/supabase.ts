@@ -13,6 +13,8 @@ export interface GuestRow {
   slug: string;
   name: string;
   max_guests: number;
+  /** WhatsApp number the invite was sent to, digits only (e.g. 237670151973) */
+  phone: string | null;
   created_at: string;
 }
 
@@ -23,6 +25,7 @@ export interface RsvpRow {
   full_name: string;
   guest_count: number;
   note: string | null;
+  phone: string | null;
   pass_code: string;
   created_at: string;
   updated_at: string;

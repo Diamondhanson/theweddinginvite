@@ -2,12 +2,15 @@
  * RSVP service used by the UI. Persists to Supabase via a server action.
  */
 import { saveRsvp } from "@/app/actions";
+import { normalizePhone } from "./phone";
 
 /** Only guests who are attending reply, so every stored RSVP is an acceptance. */
 export type Attendance = "accepts";
 
 export interface RsvpPayload {
   fullName: string;
+  /** WhatsApp number the invitation was sent to — must match the guest list */
+  phone: string;
   attendance: Attendance;
   /** Total party size including the guest. */
   guestCount: number;
@@ -25,6 +28,13 @@ export interface RsvpRecord extends RsvpPayload {
 }
 
 /** One saved RSVP per invite link, so two guests sharing a phone don't overwrite each other */
+/** Error carrying the form field it belongs to, so the UI can show it in the right place */
+export class RsvpError extends Error {
+  constructor(message: string, public field?: "fullName" | "phone") {
+    super(message);
+  }
+}
+
 const storageKey = (guestCode?: string) => `dg2027:rsvp:v2:${guestCode || "open"}`;
 
 /**
@@ -36,11 +46,12 @@ export async function submitRsvp(payload: RsvpPayload): Promise<RsvpRecord> {
   const result = await saveRsvp({
     id: existing?.id,
     fullName: payload.fullName,
+    phone: payload.phone,
     guestCount: payload.guestCount,
     note: payload.note,
     guestCode: payload.guestCode,
   });
-  if (!result.ok) throw new Error(result.error);
+  if (!result.ok) throw new RsvpError(result.error, result.field);
 
   const record: RsvpRecord = {
     ...payload,
@@ -77,8 +88,11 @@ export async function clearSavedRsvp(guestCode?: string): Promise<void> {
 }
 
 /** Lightweight client-side validation shared by the form. */
-export function validateRsvp(v: Pick<RsvpPayload, "fullName">): Partial<Record<"fullName", string>> {
-  const errors: Partial<Record<"fullName", string>> = {};
+export function validateRsvp(
+  v: Pick<RsvpPayload, "fullName" | "phone">,
+): Partial<Record<"fullName" | "phone", string>> {
+  const errors: Partial<Record<"fullName" | "phone", string>> = {};
   if (v.fullName.trim().length < 2) errors.fullName = "Please enter your full name.";
+  if (!normalizePhone(v.phone)) errors.phone = "Please enter the WhatsApp number your invitation was sent to.";
   return errors;
 }

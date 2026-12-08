@@ -66,6 +66,7 @@ async function AdminGate() {
       id: g.id,
       name: g.name,
       slug: g.slug,
+      phone: g.phone,
       maxGuests: g.max_guests,
       url: `${baseUrl}/?code=${encodeURIComponent(g.slug)}`,
       rsvp: r ? { fullName: r.full_name, guestCount: r.guest_count, note: r.note, passCode: r.pass_code } : null,
