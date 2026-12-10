@@ -482,6 +482,14 @@ function GuestRow({ guest: g }: { guest: DashboardGuest }) {
             >
               WhatsApp
             </a>
+            <a
+              href={`/api/invitation?guest=${g.id}`}
+              download
+              title={g.rsvp ? "Invitation card with their pass code" : "Invitation card — no confirmation needed"}
+              className="rounded-full bg-navy px-3.5 py-1.5 text-xs font-semibold text-pearl hover:bg-royal"
+            >
+              PDF invitation
+            </a>
             <SmallButton onClick={() => setEditing(true)}>Edit</SmallButton>
             {confirmDelete ? (
               <>
